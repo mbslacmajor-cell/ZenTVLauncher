@@ -78,6 +78,27 @@ object SystemActions {
         Intent(Settings.ACTION_SETTINGS),
     )
 
-    /** Commande ADB pour désactiver le launcher d'origine (Google TV) — réversible. */
+    /** Google TV / Android TV dont le launcher Google ignore le choix « par défaut ». */
+    fun hasLockedStockLauncher(context: Context): Boolean = listOf(
+        "com.google.android.apps.tv.launcherx",
+        "com.google.android.tvlauncher",
+    ).any { pkg ->
+        runCatching { context.packageManager.getApplicationInfo(pkg, 0).enabled }.getOrDefault(false)
+    }
+
+    /** Le bouton HOME mène-t-il bien à Larine TV ? */
+    fun homeButtonOk(context: Context): Boolean =
+        isHomeOverrideEnabled(context) || (isDefaultLauncher(context) && !hasLockedStockLauncher(context))
+
+    /** Débloque l'option d'accessibilité grisée (« paramètre restreint ») sur Android 13+. */
+    fun adbAllowRestricted(context: Context) =
+        "adb shell appops set ${context.packageName} ACCESS_RESTRICTED_SETTINGS allow"
+
+    /** Active directement le service d'accessibilité depuis un PC. */
+    fun adbEnableService(context: Context) =
+        "adb shell settings put secure enabled_accessibility_services " +
+            "${context.packageName}/com.zentv.launcher.service.HomeOverrideService"
+
+    /** Désactive le launcher Google (réversible avec « pm enable »). */
     const val ADB_DISABLE_STOCK = "adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx"
 }

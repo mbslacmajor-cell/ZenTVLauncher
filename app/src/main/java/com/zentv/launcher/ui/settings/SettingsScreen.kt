@@ -50,6 +50,7 @@ import com.zentv.launcher.data.prefs.WallpaperCategory
 import com.zentv.launcher.system.SystemActions
 import com.zentv.launcher.ui.LauncherViewModel
 import com.zentv.launcher.ui.components.ChoiceDialog
+import com.zentv.launcher.ui.components.DefaultLauncherDialog
 import com.zentv.launcher.ui.components.GlassButton
 import com.zentv.launcher.ui.components.ScreenTitle
 import com.zentv.launcher.ui.components.SectionTitle
@@ -83,6 +84,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val isDefault = remember(tick) { SystemActions.isDefaultLauncher(context) }
     val overrideOn = remember(tick) { SystemActions.isHomeOverrideEnabled(context) }
+    val homeOk = remember(tick) { SystemActions.homeButtonOk(context) }
 
     val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { tick++ }
 
@@ -114,9 +116,14 @@ fun SettingsScreen(vm: LauncherViewModel) {
             item {
                 SettingRow(
                     title = stringResource(R.string.set_default_launcher),
-                    value = if (isDefault) "✓ " + stringResource(R.string.is_default) else "✗ " + stringResource(R.string.not_default),
+                    value = if (homeOk) "✓ " + stringResource(R.string.is_default) else "✗ " + stringResource(R.string.not_default),
                     modifier = Modifier.focusRequester(first),
                 ) {
+                    // Google TV : le choix « par défaut » est ignoré => seule l'accessibilité fonctionne
+                    if (SystemActions.hasLockedStockLauncher(context)) {
+                        dialog = SettingsDialog.DEFAULT_HELP
+                        return@SettingRow
+                    }
                     val roleIntent = SystemActions.homeRoleIntent(context)
                     val launched = if (roleIntent != null) {
                         runCatching { roleLauncher.launch(roleIntent) }.isSuccess
@@ -232,18 +239,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
             onSave = { vm.setPexelsKey(it); vm.nextWallpaperNow() },
             onDismiss = { dialog = null },
         )
-        SettingsDialog.DEFAULT_HELP -> ZenDialog(
-            title = stringResource(R.string.default_launcher_help),
-            message = stringResource(R.string.default_launcher_steps, SystemActions.ADB_DISABLE_STOCK),
-            onDismiss = { dialog = null },
-        ) { f ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassButton(onClick = { SystemActions.openAccessibilitySettings(context); dialog = null }, modifier = Modifier.focusRequester(f)) {
-                    Text(stringResource(R.string.open_accessibility))
-                }
-                GlassButton(onClick = { dialog = null }) { Text(stringResource(R.string.close)) }
-            }
-        }
+        SettingsDialog.DEFAULT_HELP -> DefaultLauncherDialog { dialog = null }
         null -> Unit
     }
 }

@@ -30,8 +30,8 @@ android {
         applicationId = "com.zentv.launcher"
         minSdk = 29
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
         buildConfigField("String", "PEXELS_API_KEY", "\"$pexelsKey\"")
         buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
     }

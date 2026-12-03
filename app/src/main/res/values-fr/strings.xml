@@ -135,4 +135,9 @@
     <string name="tmdb_key">Clé API TMDB (gratuite)</string>
     <string name="tmdb_key_desc">Nécessaire pour les rangées films &amp; séries</string>
     <string name="tmdb_key_help">Créez un compte gratuit sur themoviedb.org → Paramètres → API, puis copiez la « Clé d\'API » ici (ou ajoutez le secret GitHub TMDB_API_KEY).</string>
+    <string name="home_fix_title">Bouton Accueil → Larine TV</string>
+    <string name="home_fix_banner">Le bouton Accueil ouvre encore Google TV — appuyez ici pour corriger</string>
+    <string name="home_fix_steps">Sur Google TV, le système ignore le « launcher par défaut ». La solution (comme Projectivy) :\n1) Ouvrez Accessibilité → « Larine TV – Bouton Accueil » → Activer.\n2) Si l\'option est grisée (« paramètre restreint ») : Infos de l\'application → menu ⋮ → « Autoriser les paramètres restreints », puis recommencez l\'étape 1.\nEnsuite, le bouton Accueil de la télécommande ouvre directement Larine TV.</string>
+    <string name="home_fix_adb">Sans menu ⋮ sur votre TV ? Depuis un PC (ADB), une seule fois :</string>
+    <string name="home_fix_adb_disable">Option radicale (réversible) — désactiver le launcher Google :</string>
 </resources>

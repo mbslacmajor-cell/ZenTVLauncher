@@ -136,4 +136,9 @@
     <string name="tmdb_key">TMDB API key (free)</string>
     <string name="tmdb_key_desc">Required for movie &amp; series rows</string>
     <string name="tmdb_key_help">Create a free account at themoviedb.org → Settings → API, then paste the API key here (or add the GitHub secret TMDB_API_KEY).</string>
+    <string name="home_fix_title">Home button → Larine TV</string>
+    <string name="home_fix_banner">The Home button still opens Google TV — press here to fix</string>
+    <string name="home_fix_steps">On Google TV the system ignores the \"default launcher\". The fix (like Projectivy):\n1) Open Accessibility → \"Larine TV – Home button\" → Enable.\n2) If the option is greyed out (\"restricted setting\"): App info → ⋮ menu → \"Allow restricted settings\", then repeat step 1.\nThe remote\'s Home button will then open Larine TV directly.</string>
+    <string name="home_fix_adb">No ⋮ menu on your TV? From a PC (ADB), once:</string>
+    <string name="home_fix_adb_disable">Radical option (reversible) — disable the Google launcher:</string>
 </resources>

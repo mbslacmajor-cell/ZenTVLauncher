@@ -14,24 +14,22 @@ import java.io.StringReader
 data class NewsItem(val title: String, val source: String, val link: String)
 
 /**
- * Actualités principales en Tunisie via le flux RSS « À la une » de Google News
- * (édition Tunisie, gratuit, sans clé). Cache local pour un affichage instantané.
+ * Actualités principales en Tunisie via le flux RSS de Mosaïque FM (FR / AR, gratuit, sans clé).
+ * Cache local pour un affichage instantané.
  */
 class NewsRepository(context: Context, private val http: OkHttpClient, private val json: Json) {
 
     private val prefs = context.getSharedPreferences("news_cache", Context.MODE_PRIVATE)
     private val serializer = ListSerializer(NewsItem.serializer())
 
-    fun cached(lang: String): List<NewsItem> = prefs.getString("items_$lang", null)
+    fun cached(lang: String): List<NewsItem> = prefs.getString("mfm_$lang", null)
         ?.let { runCatching { json.decodeFromString(serializer, it) }.getOrNull() } ?: emptyList()
 
     suspend fun fetch(lang: String): List<NewsItem>? = runCatching {
-        val url = when (lang) {
-            "ar" -> "https://news.google.com/rss?hl=ar&gl=TN&ceid=TN:ar"
-            else -> "https://news.google.com/rss?hl=fr&gl=TN&ceid=TN:fr" // l'édition Tunisie existe en FR / AR
-        }
+        // Mosaïque FM (1re radio de Tunisie) : flux RSS officiel FR / AR, vérifié et sans clé
+        val url = if (lang == "ar") "https://www.mosaiquefm.net/ar/rss" else "https://www.mosaiquefm.net/fr/rss"
         val items = parse(http.getString(url)).take(15)
-        if (items.isNotEmpty()) prefs.edit().putString("items_$lang", json.encodeToString(serializer, items)).apply()
+        if (items.isNotEmpty()) prefs.edit().putString("mfm_$lang", json.encodeToString(serializer, items)).apply()
         items
     }.getOrNull()
 
@@ -55,7 +53,7 @@ class NewsRepository(context: Context, private val http: OkHttpClient, private v
                     inItem = false
                     // Google News ajoute « - Source » à la fin du titre
                     val clean = if (source.isNotEmpty() && title.endsWith(" - $source")) title.removeSuffix(" - $source") else title
-                    if (clean.isNotBlank()) out += NewsItem(clean, source, link)
+                    if (clean.isNotBlank()) out += NewsItem(clean, source.ifBlank { "Mosaïque FM" }, link)
                 }
             }
             event = parser.next()

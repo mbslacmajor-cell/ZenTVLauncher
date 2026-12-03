@@ -25,7 +25,7 @@ import com.zentv.launcher.ui.tools.DnsTestScreen
 import com.zentv.launcher.ui.tools.SpeedTestScreen
 import kotlinx.coroutines.flow.Flow
 
-enum class Screen { HOME, ALL_APPS, IPTV, DNS, SPEED, SETTINGS }
+enum class Screen { HOME, ALL_APPS, DNS, SPEED, SETTINGS }
 
 /**
  * Navigation minimaliste (sans bibliothèque) : un seul état, retour = accueil.
@@ -56,7 +56,6 @@ fun LauncherRoot(vm: LauncherViewModel, homeEvents: Flow<Unit>) {
             when (target) {
                 Screen.HOME -> HomeScreen(vm) { screen = it }
                 Screen.ALL_APPS -> AllAppsScreen(vm, iptvOnly = false)
-                Screen.IPTV -> AllAppsScreen(vm, iptvOnly = true)
                 Screen.DNS -> DnsTestScreen(viewModel<ToolsViewModel>())
                 Screen.SPEED -> SpeedTestScreen(viewModel<ToolsViewModel>())
                 Screen.SETTINGS -> SettingsScreen(vm)

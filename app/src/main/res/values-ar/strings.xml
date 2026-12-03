@@ -135,4 +135,9 @@
     <string name="tmdb_key">مفتاح TMDB API (مجاني)</string>
     <string name="tmdb_key_desc">مطلوب لصفوف الأفلام والمسلسلات</string>
     <string name="tmdb_key_help">أنشئ حساباً مجانياً على themoviedb.org ← الإعدادات ← API ثم انسخ «مفتاح API» هنا (أو أضف السر TMDB_API_KEY في GitHub).</string>
+    <string name="home_fix_title">زر الرئيسية ← Larine TV</string>
+    <string name="home_fix_banner">زر الرئيسية لا يزال يفتح Google TV — اضغط هنا للإصلاح</string>
+    <string name="home_fix_steps">على Google TV يتجاهل النظام «الواجهة الافتراضية». الحل (مثل Projectivy):\n1) افتح إمكانية الوصول ← «Larine TV – زر الرئيسية» ← تفعيل.\n2) إذا كان الخيار رمادياً («إعداد مقيَّد»): معلومات التطبيق ← القائمة ⋮ ← «السماح بالإعدادات المقيَّدة»، ثم أعد الخطوة 1.\nبعدها يفتح زر الرئيسية في جهاز التحكم Larine TV مباشرة.</string>
+    <string name="home_fix_adb">لا توجد قائمة ⋮ على تلفازك؟ من حاسوب (ADB) مرة واحدة:</string>
+    <string name="home_fix_adb_disable">خيار جذري (قابل للتراجع) — تعطيل واجهة Google:</string>
 </resources>

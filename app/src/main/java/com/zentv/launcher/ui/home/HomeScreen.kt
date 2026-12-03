@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -36,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import com.zentv.launcher.R
@@ -46,6 +49,7 @@ import com.zentv.launcher.ui.Screen
 import com.zentv.launcher.ui.components.AppAction
 import com.zentv.launcher.ui.components.AppCard
 import com.zentv.launcher.ui.components.AppOptionsDialog
+import com.zentv.launcher.ui.components.DefaultLauncherDialog
 import com.zentv.launcher.ui.components.GlassButton
 import com.zentv.launcher.ui.components.PrayerDialog
 import com.zentv.launcher.ui.components.SectionTitle
@@ -96,6 +100,10 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     var menuApp by remember { mutableStateOf<AppInfo?>(null) }
     var showWeather by remember { mutableStateOf(false) }
     var showPrayers by remember { mutableStateOf(false) }
+    var showHomeFix by remember { mutableStateOf(false) }
+    var resumeTick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ }
+    val homeOk = remember(resumeTick) { SystemActions.homeButtonOk(context) }
 
     val firstFocus = remember { FocusRequester() }
     var initialFocusDone by remember { mutableStateOf(false) }
@@ -132,6 +140,19 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
             contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
         ) {
             // ---------------- Favoris (réorganisables) ----------------
+            // Bouton HOME encore capté par le launcher Google => bandeau de correction
+            if (!homeOk) {
+                item(key = "home_fix") {
+                    GlassButton(
+                        onClick = { showHomeFix = true },
+                        modifier = Modifier.padding(bottom = 6.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        Text("⚠️", fontSize = 14.sp)
+                        Text(stringResource(R.string.home_fix_banner), fontSize = 13.sp)
+                    }
+                }
+            }
             item(key = "fav_title") { SectionTitle(stringResource(R.string.favorites)) }
             item(key = "fav_row") {
                 if (state.favorites.isEmpty()) {
@@ -189,6 +210,7 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
         )
     }
     if (showWeather) WeatherDialog(weather, city, onChangeCity = { onNavigate(Screen.SETTINGS) }) { showWeather = false }
+    if (showHomeFix) DefaultLauncherDialog { showHomeFix = false }
     if (showPrayers) PrayerDialog(prayers, city, settings.use24h) { showPrayers = false }
     if (showNews) NewsDialog(news) { showNews = false }
     mediaItem?.let { MediaDialog(it) { mediaItem = null } }
