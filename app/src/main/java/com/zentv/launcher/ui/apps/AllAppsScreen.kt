@@ -51,7 +51,7 @@ fun AllAppsScreen(vm: LauncherViewModel, iptvOnly: Boolean) {
         if (apps.isNotEmpty()) { delay(60); runCatching { first.requestFocus() } }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 32.dp)) {
+    Column(Modifier.fillMaxSize().padding(start = 48.dp, end = 48.dp, top = 24.dp)) {
         ScreenTitle(
             text = stringResource(if (iptvOnly) R.string.iptv_section else R.string.all_apps),
             subtitle = stringResource(if (iptvOnly) R.string.iptv_subtitle else R.string.all_apps_subtitle, apps.size),
@@ -63,16 +63,16 @@ fun AllAppsScreen(vm: LauncherViewModel, iptvOnly: Boolean) {
             )
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(176.dp),
-            horizontalArrangement = Arrangement.spacedBy(22.dp),
+            columns = GridCells.Adaptive(136.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(12.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 40.dp),
         ) {
             itemsIndexed(apps, key = { _, a -> a.packageName }) { index, app ->
                 AppCard(
                     app = app,
                     iconCache = vm.iconCache,
-                    width = 176.dp,
+                    width = 136.dp,
                     alwaysShowLabel = true,
                     onClick = { vm.launch(app) },
                     onLongClick = { menuApp = app },

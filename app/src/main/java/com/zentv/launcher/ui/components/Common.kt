@@ -46,7 +46,7 @@ fun GlassButton(
     focusedScale: Float = 1.06f,
     shape: RoundedCornerShape = RoundedCornerShape(14.dp),
     selected: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
     Surface(
@@ -80,7 +80,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         text = text,
         modifier = modifier.padding(start = 8.dp, bottom = 2.dp),
         color = ZenColors.TextSecondary,
-        fontSize = 15.sp,
+        fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
     )
 }

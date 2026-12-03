@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -19,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -98,7 +101,7 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
-            .padding(horizontal = 56.dp, vertical = 32.dp) // zone de sécurité overscan TV
+            .padding(start = 48.dp, end = 48.dp, top = 24.dp) // zone de sécurité overscan TV
     ) {
         TopBar(
             now = now,
@@ -111,44 +114,54 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
             onSettingsClick = { onNavigate(Screen.SETTINGS) },
         )
 
-        Spacer(Modifier.weight(1f))
-
-        // ---------------- Favoris (réorganisables) ----------------
-        SectionTitle(stringResource(R.string.favorites))
-        if (state.favorites.isEmpty()) {
-            GlassButton(
-                onClick = { onNavigate(Screen.ALL_APPS) },
-                modifier = Modifier.padding(vertical = 16.dp).focusRequester(firstFocus),
-            ) { Text(stringResource(R.string.add_favorites_hint), fontSize = 18.sp) }
-        } else {
-            FavoritesRow(
-                vm = vm,
-                favorites = state.favorites,
-                movingPkg = movingPkg,
-                firstFocus = firstFocus,
-                onStopMoving = { movingPkg = null },
-                onLongClick = { menuApp = it },
-            )
-        }
-
-        // ---------------- IPTV (détection automatique) ----------------
-        if (settings.showIptvRow && state.iptv.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.iptv_section))
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-            ) {
-                items(state.iptv, key = { it.packageName }) { app ->
-                    AppCard(
-                        app = app, iconCache = vm.iconCache, width = 168.dp,
-                        onClick = { vm.launch(app) }, onLongClick = { menuApp = app },
+        // Rangées défilables : collées en bas quand tout tient à l'écran,
+        // sinon défilement automatique quand le focus descend (D-Pad ▼).
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Bottom),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 28.dp),
+        ) {
+            // ---------------- Favoris (réorganisables) ----------------
+            item(key = "fav_title") { SectionTitle(stringResource(R.string.favorites)) }
+            item(key = "fav_row") {
+                if (state.favorites.isEmpty()) {
+                    GlassButton(
+                        onClick = { onNavigate(Screen.ALL_APPS) },
+                        modifier = Modifier.padding(vertical = 12.dp).focusRequester(firstFocus),
+                    ) { Text(stringResource(R.string.add_favorites_hint), fontSize = 16.sp) }
+                } else {
+                    FavoritesRow(
+                        vm = vm,
+                        favorites = state.favorites,
+                        movingPkg = movingPkg,
+                        firstFocus = firstFocus,
+                        onStopMoving = { movingPkg = null },
+                        onLongClick = { menuApp = it },
                     )
                 }
             }
-        }
 
-        // ---------------- Raccourcis ----------------
-        QuickActions(onNavigate = onNavigate, context = context)
+            // ---------------- IPTV (détection automatique) ----------------
+            if (settings.showIptvRow && state.iptv.isNotEmpty()) {
+                item(key = "iptv_title") { SectionTitle(stringResource(R.string.iptv_section)) }
+                item(key = "iptv_row") {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        items(state.iptv, key = { it.packageName }) { app ->
+                            AppCard(
+                                app = app, iconCache = vm.iconCache, width = 132.dp,
+                                onClick = { vm.launch(app) }, onLongClick = { menuApp = app },
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ---------------- Raccourcis ----------------
+            item(key = "quick") { QuickActions(onNavigate = onNavigate, context = context) }
+        }
     }
 
     menuApp?.let { app ->
@@ -181,15 +194,15 @@ private fun FavoritesRow(
 
     LazyRow(
         state = listState,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
     ) {
         itemsIndexed(favorites, key = { _, a -> a.packageName }) { index, app ->
             val moving = movingPkg == app.packageName
             AppCard(
                 app = app,
                 iconCache = vm.iconCache,
-                width = 232.dp,
+                width = 168.dp,
                 moving = moving,
                 onClick = { if (!moving) vm.launch(app) },
                 onLongClick = { if (!moving) onLongClick(app) },
@@ -254,9 +267,9 @@ private fun QuickActions(onNavigate: (Screen) -> Unit, context: Context) {
         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
     ) {
         items(actions) { qa ->
-            GlassButton(onClick = qa.action) {
-                Text(qa.emoji, fontSize = 18.sp)
-                Text(stringResource(qa.label), fontSize = 16.sp)
+            GlassButton(onClick = qa.action, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)) {
+                Text(qa.emoji, fontSize = 15.sp)
+                Text(stringResource(qa.label), fontSize = 14.sp)
             }
         }
     }

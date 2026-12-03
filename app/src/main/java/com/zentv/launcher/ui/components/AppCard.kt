@@ -95,7 +95,7 @@ fun AppCard(
                     ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(app.label.take(1).uppercase(), fontSize = 34.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                    Text(app.label.take(1).uppercase(), fontSize = 26.sp, color = Color.White, fontWeight = FontWeight.Bold)
                 }
                 v.isBanner -> Image(v.bitmap, app.label, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 else -> Box(
@@ -118,9 +118,9 @@ fun AppCard(
         }
         Text(
             text = app.label,
-            modifier = Modifier.padding(top = 10.dp).alpha(labelAlpha),
+            modifier = Modifier.padding(top = 6.dp).alpha(labelAlpha),
             color = Color.White,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

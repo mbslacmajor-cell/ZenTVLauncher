@@ -102,11 +102,11 @@ fun TopBar(
         Column {
             Text(
                 formatTime(now.toLocalTime(), use24h, locale),
-                color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Light,
+                color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.Light,
             )
             Text(
                 now.format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale)).replaceFirstChar { it.titlecase(locale) },
-                color = ZenColors.TextSecondary, fontSize = 18.sp,
+                color = ZenColors.TextSecondary, fontSize = 15.sp,
             )
         }
         Spacer(Modifier.weight(1f))
