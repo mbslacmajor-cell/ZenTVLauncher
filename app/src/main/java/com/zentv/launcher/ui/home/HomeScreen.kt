@@ -57,9 +57,6 @@ import com.zentv.launcher.ui.components.TopBar
 import com.zentv.launcher.ui.components.WeatherDialog
 import com.zentv.launcher.ui.components.NewsTicker
 import com.zentv.launcher.ui.components.NewsDialog
-import com.zentv.launcher.ui.components.PosterRow
-import com.zentv.launcher.ui.components.MediaDialog
-import com.zentv.launcher.data.media.MediaItem
 import com.zentv.launcher.ui.components.rememberNow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,10 +87,9 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     val prayers by vm.prayers.collectAsStateWithLifecycle()
     val city by vm.city.collectAsStateWithLifecycle()
     val news by vm.news.collectAsStateWithLifecycle()
-    val arabic by vm.arabic.collectAsStateWithLifecycle()
-    val newReleases by vm.newReleases.collectAsStateWithLifecycle()
+    val newsAr by vm.newsAr.collectAsStateWithLifecycle()
     var showNews by remember { mutableStateOf(false) }
-    var mediaItem by remember { mutableStateOf<MediaItem?>(null) }
+    var showNewsAr by remember { mutableStateOf(false) }
     val now = rememberNow()
 
     var movingPkg by remember { mutableStateOf<String?>(null) }
@@ -131,6 +127,14 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
             onSettingsClick = { onNavigate(Screen.SETTINGS) },
         )
         NewsTicker(news = news, onClick = { showNews = true }, modifier = Modifier.padding(top = 6.dp))
+        // Actualités et infos de Tunisie en arabe — juste en dessous du widget Actualités
+        NewsTicker(
+            news = newsAr,
+            onClick = { showNewsAr = true },
+            modifier = Modifier.padding(top = 6.dp),
+            label = "أخبار تونس",
+            rtl = true,
+        )
 
         // Rangées défilables : collées en bas quand tout tient à l'écran,
         // sinon défilement automatique quand le focus descend (D-Pad ▼).
@@ -172,29 +176,6 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
                 }
             }
 
-            // ---------------- Nouveautés recommandées en Tunisie ----------------
-            if (newReleases.isNotEmpty()) {
-                item(key = "new_title") { SectionTitle("🎬 " + stringResource(R.string.media_new)) }
-                item(key = "new_row") { PosterRow(newReleases) { mediaItem = it } }
-            }
-
-            // ---------------- Films & séries arabes ----------------
-            if (arabic.isNotEmpty()) {
-                item(key = "ar_title") { SectionTitle("🌙 " + stringResource(R.string.media_arabic)) }
-                item(key = "ar_row") { PosterRow(arabic) { mediaItem = it } }
-            }
-
-            // Pas de clé TMDB : invitation discrète à l'ajouter
-            if (newReleases.isEmpty() && arabic.isEmpty() && !vm.hasTmdbKey()) {
-                item(key = "tmdb_hint") {
-                    GlassButton(
-                        onClick = { onNavigate(Screen.SETTINGS) },
-                        modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 4.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
-                    ) { Text("🎬  " + stringResource(R.string.media_key_hint), fontSize = 13.sp) }
-                }
-            }
-
             // ---------------- Raccourcis ----------------
             item(key = "quick") { QuickActions(onNavigate = onNavigate, context = context) }
         }
@@ -212,8 +193,8 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     if (showWeather) WeatherDialog(weather, city, onChangeCity = { onNavigate(Screen.SETTINGS) }) { showWeather = false }
     if (showHomeFix) DefaultLauncherDialog { showHomeFix = false }
     if (showPrayers) PrayerDialog(prayers, city, settings.use24h) { showPrayers = false }
-    if (showNews) NewsDialog(news) { showNews = false }
-    mediaItem?.let { MediaDialog(it) { mediaItem = null } }
+    if (showNews) NewsDialog(news, onDismiss = { showNews = false })
+    if (showNewsAr) NewsDialog(newsAr, onDismiss = { showNewsAr = false }, title = "أخبار ومستجدات تونس", rtl = true)
 }
 
 @Composable

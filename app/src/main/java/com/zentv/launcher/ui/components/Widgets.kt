@@ -1,5 +1,8 @@
 package com.zentv.launcher.ui.components
 
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.runtime.CompositionLocalProvider
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -65,8 +68,21 @@ import java.util.Locale
 
 /** Petit bandeau d'actualités : un titre à la fois, rotation toutes les 8 s. */
 @Composable
-fun NewsTicker(news: List<NewsItem>, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NewsTicker(
+    news: List<NewsItem>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    rtl: Boolean = false,
+) {
     if (news.isEmpty()) return
+    CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current) {
+        NewsTickerContent(news, onClick, modifier, label)
+    }
+}
+
+@Composable
+private fun NewsTickerContent(news: List<NewsItem>, onClick: () -> Unit, modifier: Modifier, label: String?) {
     var index by remember { mutableIntStateOf(0) }
     LaunchedEffect(news) {
         index = 0
@@ -80,6 +96,7 @@ fun NewsTicker(news: List<NewsItem>, onClick: () -> Unit, modifier: Modifier = M
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
     ) {
         Text("📰", fontSize = 14.sp)
+        if (label != null) Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         AnimatedContent(
             targetState = news.getOrNull(index) ?: news.first(),
             transitionSpec = { fadeIn(tween(400)) togetherWith fadeOut(tween(250)) },
@@ -97,9 +114,11 @@ fun NewsTicker(news: List<NewsItem>, onClick: () -> Unit, modifier: Modifier = M
 }
 
 @Composable
-fun NewsDialog(news: List<NewsItem>, onDismiss: () -> Unit) {
+fun NewsDialog(news: List<NewsItem>, onDismiss: () -> Unit, title: String? = null, rtl: Boolean = false) {
     val context = LocalContext.current
-    ZenDialog(title = stringResource(R.string.news_title), onDismiss = onDismiss) { first ->
+    val dir = if (rtl) LayoutDirection.Rtl else LocalLayoutDirection.current
+    ZenDialog(title = title ?: stringResource(R.string.news_title), onDismiss = onDismiss) { first ->
+      CompositionLocalProvider(LocalLayoutDirection provides dir) {
         LazyColumn(
             Modifier.heightIn(max = 440.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -120,6 +139,7 @@ fun NewsDialog(news: List<NewsItem>, onDismiss: () -> Unit) {
             }
         }
         Text(stringResource(R.string.news_source), color = ZenColors.TextSecondary, fontSize = 12.sp)
+      }
     }
 }
 

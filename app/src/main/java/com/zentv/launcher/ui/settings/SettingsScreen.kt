@@ -60,7 +60,7 @@ import com.zentv.launcher.ui.theme.ZenColors
 import com.zentv.launcher.util.LocaleHelper
 import kotlinx.coroutines.delay
 
-private enum class SettingsDialog { LANGUAGE, CITY, CATEGORY, INTERVAL, PEXELS, TMDB, DEFAULT_HELP }
+private enum class SettingsDialog { LANGUAGE, CITY, CATEGORY, INTERVAL, PEXELS, DEFAULT_HELP }
 
 private fun Context.findActivity(): Activity? {
     var c: Context? = this
@@ -179,15 +179,6 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 ) { dialog = SettingsDialog.PEXELS }
             }
 
-            item { SectionTitle(stringResource(R.string.section_widgets), Modifier.padding(top = 12.dp)) }
-            item {
-                val hasKey = settings.tmdbKey.isNotBlank() || BuildConfig.TMDB_API_KEY.isNotBlank()
-                SettingRow(
-                    stringResource(R.string.tmdb_key), subtitle = stringResource(R.string.tmdb_key_desc),
-                    value = if (hasKey) "✓" else "✗",
-                ) { dialog = SettingsDialog.TMDB }
-            }
-
             item { SectionTitle(stringResource(R.string.section_about), Modifier.padding(top = 12.dp)) }
             item { SettingRow("Larine TV Launcher", subtitle = stringResource(R.string.about_desc), value = "v" + BuildConfig.VERSION_NAME) { } }
         }
@@ -227,13 +218,6 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 onDismiss = { dialog = null },
             )
         }
-        SettingsDialog.TMDB -> PexelsKeyDialog(
-            initial = settings.tmdbKey,
-            title = stringResource(R.string.tmdb_key),
-            help = stringResource(R.string.tmdb_key_help),
-            onSave = { vm.setTmdbKey(it) },
-            onDismiss = { dialog = null },
-        )
         SettingsDialog.PEXELS -> PexelsKeyDialog(
             initial = settings.pexelsKey,
             onSave = { vm.setPexelsKey(it); vm.nextWallpaperNow() },

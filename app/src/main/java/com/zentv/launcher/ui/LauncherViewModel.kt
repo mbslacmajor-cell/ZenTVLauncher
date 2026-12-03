@@ -8,7 +8,6 @@ import com.zentv.launcher.LauncherApp
 import com.zentv.launcher.data.apps.AppInfo
 import com.zentv.launcher.data.location.City
 import com.zentv.launcher.data.location.TunisianCities
-import com.zentv.launcher.data.media.MediaItem
 import com.zentv.launcher.data.news.NewsItem
 import com.zentv.launcher.util.LocaleHelper
 import java.util.Locale
@@ -74,18 +73,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private val _news = MutableStateFlow<List<NewsItem>>(emptyList())
     val news: StateFlow<List<NewsItem>> = _news.asStateFlow()
 
-    private val _arabic = MutableStateFlow<List<MediaItem>>(emptyList())
-    val arabic: StateFlow<List<MediaItem>> = _arabic.asStateFlow()
-
-    private val _newReleases = MutableStateFlow<List<MediaItem>>(emptyList())
-    val newReleases: StateFlow<List<MediaItem>> = _newReleases.asStateFlow()
+    /** Second widget : actualités et infos de Tunisie en arabe. */
+    private val _newsAr = MutableStateFlow<List<NewsItem>>(emptyList())
+    val newsAr: StateFlow<List<NewsItem>> = _newsAr.asStateFlow()
 
     /** Langue de contenu (actualités / films) : celle de l'app, sinon celle du système. */
     private val contentLang: String = LocaleHelper.getLanguage(app).let { l ->
         if (l != "system") l else when (Locale.getDefault().language) { "ar" -> "ar"; "en" -> "en"; else -> "fr" }
     }
 
-    fun hasTmdbKey(): Boolean = c.media.effectiveKey(settings.value.tmdbKey).isNotBlank()
+    /** Premier widget : français (anglais si l'app est en anglais) ; le second est toujours en arabe. */
+    private val primaryNewsLang = "fr"
 
     private val skipRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -104,9 +102,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val city = TunisianCities.byId(s.cityId)
             _weather.value = c.weather.cached(city.id)
             _prayers.value = c.prayer.cached(city, c.prayer.today())
-            _news.value = c.news.cached(contentLang)
-            _arabic.value = c.media.cached("arabic", contentLang)
-            _newReleases.value = c.media.cached("new", contentLang)
+            _news.value = c.news.cached(primaryNewsLang)
+            _newsAr.value = c.news.cached("ar")
             c.wallpapers.lastShown()?.let { url -> c.wallpapers.load(url)?.let { _wallpaper.value = Wallpaper(url, it) } }
         }
     }
@@ -144,23 +141,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun CoroutineScope.launchNewsAndMedia() {
         launch {
             while (true) {
-                c.news.fetch(contentLang)?.takeIf { it.isNotEmpty() }?.let { _news.value = it }
+                c.news.fetch(primaryNewsLang)?.takeIf { it.isNotEmpty() }?.let { _news.value = it }
                 delay(30 * 60_000L)
             }
         }
+        // Actualités en arabe (بالعربية), toujours en arabe quel que soit la langue de l'app
         launch {
-            c.settings.settings.map { it.tmdbKey }.distinctUntilChanged().collectLatest { key ->
-                var force = _arabic.value.isEmpty() || _newReleases.value.isEmpty()
-                while (true) {
-                    if (force || !c.media.isFresh("arabic", contentLang)) {
-                        c.media.arabic(key, contentLang)?.takeIf { it.isNotEmpty() }?.let { _arabic.value = it }
-                    }
-                    if (force || !c.media.isFresh("new", contentLang)) {
-                        c.media.newInTunisia(key, contentLang)?.takeIf { it.isNotEmpty() }?.let { _newReleases.value = it }
-                    }
-                    force = false
-                    delay(60 * 60_000L)
-                }
+            while (true) {
+                c.news.fetch("ar")?.takeIf { it.isNotEmpty() }?.let { _newsAr.value = it }
+                delay(30 * 60_000L)
             }
         }
     }
@@ -264,7 +253,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun setWallpaperInterval(min: Int) = viewModelScope.launch { c.settings.setWallpaperInterval(min) }
     fun setKenBurns(v: Boolean) = viewModelScope.launch { c.settings.setKenBurns(v) }
     fun setPexelsKey(k: String) = viewModelScope.launch { c.settings.setPexelsKey(k) }
-    fun setTmdbKey(k: String) = viewModelScope.launch { c.settings.setTmdbKey(k) }
     fun setShowIptvRow(v: Boolean) = viewModelScope.launch { c.settings.setShowIptvRow(v) }
     fun setUse24h(v: Boolean) = viewModelScope.launch { c.settings.setUse24h(v) }
 
