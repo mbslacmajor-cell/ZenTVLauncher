@@ -27,6 +27,7 @@ data class LauncherSettings(
     val wallpaperIntervalMin: Int = 15,
     val kenBurns: Boolean = false, // désactivé par défaut : économise le GPU des box d'entrée de gamme
     val pexelsKey: String = "",
+    val tmdbKey: String = "",
     val favorites: List<String> = emptyList(),
     val favoritesInitialized: Boolean = false,
     val showIptvRow: Boolean = true,
@@ -44,6 +45,7 @@ class SettingsRepository(private val context: Context) {
         val WP_INTERVAL = intPreferencesKey("wp_interval")
         val KEN_BURNS = booleanPreferencesKey("ken_burns")
         val PEXELS_KEY = stringPreferencesKey("pexels_key")
+        val TMDB_KEY = stringPreferencesKey("tmdb_key")
         val FAVORITES = stringPreferencesKey("favorites")
         val FAVORITES_INIT = booleanPreferencesKey("favorites_init")
         val IPTV_ROW = booleanPreferencesKey("iptv_row")
@@ -65,6 +67,7 @@ class SettingsRepository(private val context: Context) {
                 wallpaperIntervalMin = p[Keys.WP_INTERVAL] ?: defaults.wallpaperIntervalMin,
                 kenBurns = p[Keys.KEN_BURNS] ?: defaults.kenBurns,
                 pexelsKey = p[Keys.PEXELS_KEY] ?: "",
+                tmdbKey = p[Keys.TMDB_KEY] ?: "",
                 favorites = p[Keys.FAVORITES]?.split('|')?.filter { it.isNotBlank() } ?: emptyList(),
                 favoritesInitialized = p[Keys.FAVORITES_INIT] ?: false,
                 showIptvRow = p[Keys.IPTV_ROW] ?: defaults.showIptvRow,
@@ -86,6 +89,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setWallpaperInterval(min: Int) = edit { it[Keys.WP_INTERVAL] = min }
     suspend fun setKenBurns(v: Boolean) = edit { it[Keys.KEN_BURNS] = v }
     suspend fun setPexelsKey(key: String) = edit { it[Keys.PEXELS_KEY] = key.trim() }
+    suspend fun setTmdbKey(key: String) = edit { it[Keys.TMDB_KEY] = key.trim() }
     suspend fun setShowIptvRow(v: Boolean) = edit { it[Keys.IPTV_ROW] = v }
     suspend fun setUse24h(v: Boolean) = edit { it[Keys.USE_24H] = v }
 

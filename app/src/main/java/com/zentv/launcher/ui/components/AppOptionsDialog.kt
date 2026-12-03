@@ -13,14 +13,13 @@ import androidx.tv.material3.Text
 import com.zentv.launcher.R
 import com.zentv.launcher.data.apps.AppInfo
 
-enum class AppAction { OPEN, MOVE, TOGGLE_FAVORITE, TOGGLE_IPTV, INFO, UNINSTALL }
+enum class AppAction { OPEN, MOVE, TOGGLE_FAVORITE, INFO, UNINSTALL }
 
 /** Menu contextuel (appui long OK ou touche Menu de la télécommande). */
 @Composable
 fun AppOptionsDialog(
     app: AppInfo,
     isFavorite: Boolean,
-    isIptv: Boolean,
     canMove: Boolean,
     onAction: (AppAction) -> Unit,
     onDismiss: () -> Unit,
@@ -33,11 +32,6 @@ fun AppOptionsDialog(
                 add(
                     AppAction.TOGGLE_FAVORITE to stringResource(
                         if (isFavorite) R.string.action_remove_favorite else R.string.action_add_favorite
-                    )
-                )
-                add(
-                    AppAction.TOGGLE_IPTV to stringResource(
-                        if (isIptv) R.string.action_unmark_iptv else R.string.action_mark_iptv
                     )
                 )
                 add(AppAction.INFO to stringResource(R.string.action_app_info))

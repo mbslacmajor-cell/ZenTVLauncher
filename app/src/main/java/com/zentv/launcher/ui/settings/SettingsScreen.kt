@@ -59,7 +59,7 @@ import com.zentv.launcher.ui.theme.ZenColors
 import com.zentv.launcher.util.LocaleHelper
 import kotlinx.coroutines.delay
 
-private enum class SettingsDialog { LANGUAGE, CITY, CATEGORY, INTERVAL, PEXELS, DEFAULT_HELP }
+private enum class SettingsDialog { LANGUAGE, CITY, CATEGORY, INTERVAL, PEXELS, TMDB, DEFAULT_HELP }
 
 private fun Context.findActivity(): Activity? {
     var c: Context? = this
@@ -145,7 +145,6 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 }
             }
             item { SettingRow(stringResource(R.string.clock_24h), value = if (settings.use24h) on else off) { vm.setUse24h(!settings.use24h) } }
-            item { SettingRow(stringResource(R.string.show_iptv_row), value = if (settings.showIptvRow) on else off) { vm.setShowIptvRow(!settings.showIptvRow) } }
 
             item { SectionTitle(stringResource(R.string.section_location), Modifier.padding(top = 12.dp)) }
             item { SettingRow(stringResource(R.string.city), value = city.displayName(locale)) { dialog = SettingsDialog.CITY } }
@@ -171,6 +170,15 @@ fun SettingsScreen(vm: LauncherViewModel) {
                     stringResource(R.string.pexels_key), subtitle = stringResource(R.string.pexels_key_desc),
                     value = if (hasKey) "✓" else stringResource(R.string.pexels_none),
                 ) { dialog = SettingsDialog.PEXELS }
+            }
+
+            item { SectionTitle(stringResource(R.string.section_widgets), Modifier.padding(top = 12.dp)) }
+            item {
+                val hasKey = settings.tmdbKey.isNotBlank() || BuildConfig.TMDB_API_KEY.isNotBlank()
+                SettingRow(
+                    stringResource(R.string.tmdb_key), subtitle = stringResource(R.string.tmdb_key_desc),
+                    value = if (hasKey) "✓" else "✗",
+                ) { dialog = SettingsDialog.TMDB }
             }
 
             item { SectionTitle(stringResource(R.string.section_about), Modifier.padding(top = 12.dp)) }
@@ -212,6 +220,13 @@ fun SettingsScreen(vm: LauncherViewModel) {
                 onDismiss = { dialog = null },
             )
         }
+        SettingsDialog.TMDB -> PexelsKeyDialog(
+            initial = settings.tmdbKey,
+            title = stringResource(R.string.tmdb_key),
+            help = stringResource(R.string.tmdb_key_help),
+            onSave = { vm.setTmdbKey(it) },
+            onDismiss = { dialog = null },
+        )
         SettingsDialog.PEXELS -> PexelsKeyDialog(
             initial = settings.pexelsKey,
             onSave = { vm.setPexelsKey(it); vm.nextWallpaperNow() },
@@ -251,11 +266,17 @@ private fun SettingRow(
 }
 
 @Composable
-private fun PexelsKeyDialog(initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+private fun PexelsKeyDialog(
+    initial: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+    title: String = stringResource(R.string.pexels_key),
+    help: String = stringResource(R.string.pexels_key_help),
+) {
     var text by remember { mutableStateOf(initial) }
     ZenDialog(
-        title = stringResource(R.string.pexels_key),
-        message = stringResource(R.string.pexels_key_help),
+        title = title,
+        message = help,
         onDismiss = onDismiss,
     ) { first ->
         BasicTextField(

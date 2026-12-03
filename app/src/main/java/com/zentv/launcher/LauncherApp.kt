@@ -8,6 +8,8 @@ import coil.memory.MemoryCache
 import com.zentv.launcher.data.apps.AppIconCache
 import com.zentv.launcher.data.apps.AppRepository
 import com.zentv.launcher.data.location.LocationRepository
+import com.zentv.launcher.data.media.MediaRepository
+import com.zentv.launcher.data.news.NewsRepository
 import com.zentv.launcher.data.prayer.PrayerRepository
 import com.zentv.launcher.data.prefs.SettingsRepository
 import com.zentv.launcher.data.wallpaper.WallpaperRepository
@@ -74,4 +76,6 @@ class AppContainer(app: Application) {
     val weather = WeatherRepository(app, http, json)
     val prayer = PrayerRepository(app, http, json)
     val wallpapers = WallpaperRepository(app, http, json, imageLoader)
+    val news = NewsRepository(app, http, json)
+    val media = MediaRepository(app, http, json)
 }

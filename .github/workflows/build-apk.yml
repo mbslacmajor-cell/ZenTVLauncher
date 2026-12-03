@@ -21,6 +21,7 @@ jobs:
       - name: Build release APK
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           chmod +x gradlew
           set -o pipefail

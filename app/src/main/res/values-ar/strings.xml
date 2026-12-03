@@ -122,4 +122,17 @@
     <string name="on">مفعّل</string>
     <string name="off">معطّل</string>
     <string name="about_desc">واجهة خفيفة بدون إعلانات أو تتبع</string>
+    <string name="news_title">أخبار تونس</string>
+    <string name="news_source">المصدر: أخبار Google – نسخة تونس</string>
+    <string name="media_new">جديد الأفلام والمسلسلات في تونس</string>
+    <string name="media_arabic">أفلام ومسلسلات عربية</string>
+    <string name="media_key_hint">لتفعيل الأفلام والمسلسلات: أضف مفتاح TMDB مجاني في الإعدادات</string>
+    <string name="media_movie">فيلم</string>
+    <string name="media_series">مسلسل</string>
+    <string name="media_no_overview">لا يوجد ملخص.</string>
+    <string name="search_on_tv">البحث في التلفاز</string>
+    <string name="section_widgets">أدوات الأفلام والمسلسلات</string>
+    <string name="tmdb_key">مفتاح TMDB API (مجاني)</string>
+    <string name="tmdb_key_desc">مطلوب لصفوف الأفلام والمسلسلات</string>
+    <string name="tmdb_key_help">أنشئ حساباً مجانياً على themoviedb.org ← الإعدادات ← API ثم انسخ «مفتاح API» هنا (أو أضف السر TMDB_API_KEY في GitHub).</string>
 </resources>

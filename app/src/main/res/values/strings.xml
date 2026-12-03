@@ -123,4 +123,17 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="about_desc">Lightweight launcher, no ads, no trackers</string>
+    <string name="news_title">Tunisia news</string>
+    <string name="news_source">Source: Google News – Tunisia edition</string>
+    <string name="media_new">New &amp; recommended in Tunisia</string>
+    <string name="media_arabic">Arabic movies &amp; series</string>
+    <string name="media_key_hint">Enable movies &amp; series: add a free TMDB key in settings</string>
+    <string name="media_movie">Movie</string>
+    <string name="media_series">Series</string>
+    <string name="media_no_overview">No overview available.</string>
+    <string name="search_on_tv">Search on TV</string>
+    <string name="section_widgets">Movies &amp; series widgets</string>
+    <string name="tmdb_key">TMDB API key (free)</string>
+    <string name="tmdb_key_desc">Required for movie &amp; series rows</string>
+    <string name="tmdb_key_help">Create a free account at themoviedb.org → Settings → API, then paste the API key here (or add the GitHub secret TMDB_API_KEY).</string>
 </resources>

@@ -122,4 +122,17 @@
     <string name="on">Activé</string>
     <string name="off">Désactivé</string>
     <string name="about_desc">Launcher léger, sans publicité ni traqueur</string>
+    <string name="news_title">Actualités en Tunisie</string>
+    <string name="news_source">Source : Google Actualités – édition Tunisie</string>
+    <string name="media_new">Nouveautés recommandées en Tunisie</string>
+    <string name="media_arabic">Films &amp; séries arabes</string>
+    <string name="media_key_hint">Activer films &amp; séries : ajoutez une clé TMDB gratuite dans les paramètres</string>
+    <string name="media_movie">Film</string>
+    <string name="media_series">Série</string>
+    <string name="media_no_overview">Aucun résumé disponible.</string>
+    <string name="search_on_tv">Rechercher sur la TV</string>
+    <string name="section_widgets">Widgets films &amp; séries</string>
+    <string name="tmdb_key">Clé API TMDB (gratuite)</string>
+    <string name="tmdb_key_desc">Nécessaire pour les rangées films &amp; séries</string>
+    <string name="tmdb_key_help">Créez un compte gratuit sur themoviedb.org → Paramètres → API, puis copiez la « Clé d\'API » ici (ou ajoutez le secret GitHub TMDB_API_KEY).</string>
 </resources>

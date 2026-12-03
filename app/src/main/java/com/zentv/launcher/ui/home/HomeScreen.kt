@@ -51,6 +51,11 @@ import com.zentv.launcher.ui.components.PrayerDialog
 import com.zentv.launcher.ui.components.SectionTitle
 import com.zentv.launcher.ui.components.TopBar
 import com.zentv.launcher.ui.components.WeatherDialog
+import com.zentv.launcher.ui.components.NewsTicker
+import com.zentv.launcher.ui.components.NewsDialog
+import com.zentv.launcher.ui.components.PosterRow
+import com.zentv.launcher.ui.components.MediaDialog
+import com.zentv.launcher.data.media.MediaItem
 import com.zentv.launcher.ui.components.rememberNow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,7 +72,6 @@ fun handleAppAction(
         AppAction.OPEN -> vm.launch(app)
         AppAction.MOVE -> onMove()
         AppAction.TOGGLE_FAVORITE -> vm.toggleFavorite(app.packageName)
-        AppAction.TOGGLE_IPTV -> vm.setIptv(app.packageName, !vm.isIptv(app))
         AppAction.INFO -> SystemActions.openAppDetails(context, app.packageName)
         AppAction.UNINSTALL -> SystemActions.uninstall(context, app.packageName)
     }
@@ -81,6 +85,11 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     val weather by vm.weather.collectAsStateWithLifecycle()
     val prayers by vm.prayers.collectAsStateWithLifecycle()
     val city by vm.city.collectAsStateWithLifecycle()
+    val news by vm.news.collectAsStateWithLifecycle()
+    val arabic by vm.arabic.collectAsStateWithLifecycle()
+    val newReleases by vm.newReleases.collectAsStateWithLifecycle()
+    var showNews by remember { mutableStateOf(false) }
+    var mediaItem by remember { mutableStateOf<MediaItem?>(null) }
     val now = rememberNow()
 
     var movingPkg by remember { mutableStateOf<String?>(null) }
@@ -113,6 +122,7 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
             onPrayerClick = { showPrayers = true },
             onSettingsClick = { onNavigate(Screen.SETTINGS) },
         )
+        NewsTicker(news = news, onClick = { showNews = true }, modifier = Modifier.padding(top = 6.dp))
 
         // Rangées défilables : collées en bas quand tout tient à l'écran,
         // sinon défilement automatique quand le focus descend (D-Pad ▼).
@@ -141,21 +151,26 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
                 }
             }
 
-            // ---------------- IPTV (détection automatique) ----------------
-            if (settings.showIptvRow && state.iptv.isNotEmpty()) {
-                item(key = "iptv_title") { SectionTitle(stringResource(R.string.iptv_section)) }
-                item(key = "iptv_row") {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    ) {
-                        items(state.iptv, key = { it.packageName }) { app ->
-                            AppCard(
-                                app = app, iconCache = vm.iconCache, width = 132.dp,
-                                onClick = { vm.launch(app) }, onLongClick = { menuApp = app },
-                            )
-                        }
-                    }
+            // ---------------- Nouveautés recommandées en Tunisie ----------------
+            if (newReleases.isNotEmpty()) {
+                item(key = "new_title") { SectionTitle("🎬 " + stringResource(R.string.media_new)) }
+                item(key = "new_row") { PosterRow(newReleases) { mediaItem = it } }
+            }
+
+            // ---------------- Films & séries arabes ----------------
+            if (arabic.isNotEmpty()) {
+                item(key = "ar_title") { SectionTitle("🌙 " + stringResource(R.string.media_arabic)) }
+                item(key = "ar_row") { PosterRow(arabic) { mediaItem = it } }
+            }
+
+            // Pas de clé TMDB : invitation discrète à l'ajouter
+            if (newReleases.isEmpty() && arabic.isEmpty() && !vm.hasTmdbKey()) {
+                item(key = "tmdb_hint") {
+                    GlassButton(
+                        onClick = { onNavigate(Screen.SETTINGS) },
+                        modifier = Modifier.padding(start = 8.dp, top = 6.dp, bottom = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
+                    ) { Text("🎬  " + stringResource(R.string.media_key_hint), fontSize = 13.sp) }
                 }
             }
 
@@ -168,7 +183,6 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
         AppOptionsDialog(
             app = app,
             isFavorite = vm.isFavorite(app.packageName),
-            isIptv = vm.isIptv(app),
             canMove = vm.isFavorite(app.packageName),
             onAction = { action -> handleAppAction(context, vm, app, action) { movingPkg = app.packageName } },
             onDismiss = { menuApp = null },
@@ -176,6 +190,8 @@ fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
     }
     if (showWeather) WeatherDialog(weather, city, onChangeCity = { onNavigate(Screen.SETTINGS) }) { showWeather = false }
     if (showPrayers) PrayerDialog(prayers, city, settings.use24h) { showPrayers = false }
+    if (showNews) NewsDialog(news) { showNews = false }
+    mediaItem?.let { MediaDialog(it) { mediaItem = null } }
 }
 
 @Composable
@@ -194,15 +210,15 @@ private fun FavoritesRow(
 
     LazyRow(
         state = listState,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
     ) {
         itemsIndexed(favorites, key = { _, a -> a.packageName }) { index, app ->
             val moving = movingPkg == app.packageName
             AppCard(
                 app = app,
                 iconCache = vm.iconCache,
-                width = 168.dp,
+                width = 120.dp,
                 moving = moving,
                 onClick = { if (!moving) vm.launch(app) },
                 onLongClick = { if (!moving) onLongClick(app) },
@@ -256,7 +272,6 @@ private fun QuickActions(onNavigate: (Screen) -> Unit, context: Context) {
     data class QA(val emoji: String, val label: Int, val action: () -> Unit)
     val actions = listOf(
         QA("▦", R.string.all_apps) { onNavigate(Screen.ALL_APPS) },
-        QA("📺", R.string.iptv_section) { onNavigate(Screen.IPTV) },
         QA("🛰️", R.string.dns_tester) { onNavigate(Screen.DNS) },
         QA("⚡", R.string.speed_test) { onNavigate(Screen.SPEED) },
         QA("🖥️", R.string.tv_settings) { SystemActions.openTvSettings(context) },

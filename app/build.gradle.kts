@@ -13,6 +13,7 @@ val localProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 val pexelsKey: String = localProps.getProperty("PEXELS_API_KEY") ?: System.getenv("PEXELS_API_KEY") ?: ""
+val tmdbKey: String = localProps.getProperty("TMDB_API_KEY") ?: System.getenv("TMDB_API_KEY") ?: ""
 
 // Signature release optionnelle : keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
 val keystoreProps = Properties().apply {
@@ -29,9 +30,10 @@ android {
         applicationId = "com.zentv.launcher"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 4
+        versionName = "1.3.0"
         buildConfigField("String", "PEXELS_API_KEY", "\"$pexelsKey\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
     }
 
     signingConfigs {

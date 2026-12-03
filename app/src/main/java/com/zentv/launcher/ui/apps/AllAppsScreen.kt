@@ -63,8 +63,8 @@ fun AllAppsScreen(vm: LauncherViewModel, iptvOnly: Boolean) {
             )
         }
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(136.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
+            columns = GridCells.Adaptive(104.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 40.dp),
         ) {
@@ -72,7 +72,7 @@ fun AllAppsScreen(vm: LauncherViewModel, iptvOnly: Boolean) {
                 AppCard(
                     app = app,
                     iconCache = vm.iconCache,
-                    width = 136.dp,
+                    width = 104.dp,
                     alwaysShowLabel = true,
                     onClick = { vm.launch(app) },
                     onLongClick = { menuApp = app },
@@ -90,7 +90,6 @@ fun AllAppsScreen(vm: LauncherViewModel, iptvOnly: Boolean) {
         AppOptionsDialog(
             app = app,
             isFavorite = vm.isFavorite(app.packageName),
-            isIptv = vm.isIptv(app),
             canMove = false,
             onAction = { handleAppAction(context, vm, app, it) },
             onDismiss = { menuApp = null },
