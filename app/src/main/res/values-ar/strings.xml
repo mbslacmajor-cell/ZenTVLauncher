@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_service_label">ZenTV – زر الرئيسية</string>
-    <string name="accessibility_service_description">يعرض ZenTV Launcher عند الضغط على زر الرئيسية بدلاً من الواجهة الأصلية (Google TV). لا تتم قراءة أي محتوى من الشاشة.</string>
+    <string name="accessibility_service_label">Larine TV – زر الرئيسية</string>
+    <string name="accessibility_service_description">يعرض Larine TV Launcher عند الضغط على زر الرئيسية بدلاً من الواجهة الأصلية (Google TV). لا تتم قراءة أي محتوى من الشاشة.</string>
     <string name="favorites">المفضلة</string>
     <string name="add_favorites_hint">＋ أضف تطبيقات إلى المفضلة</string>
     <string name="move_hint">◀ ▶ للتحريك · OK للتأكيد</string>
@@ -93,9 +93,9 @@
     <string name="is_default">افتراضي</string>
     <string name="not_default">غير مُعيَّن</string>
     <string name="home_override">استبدال زر الرئيسية (Google TV)</string>
-    <string name="home_override_desc">فعّل «ZenTV – زر الرئيسية» في إمكانية الوصول</string>
+    <string name="home_override_desc">فعّل «Larine TV – زر الرئيسية» في إمكانية الوصول</string>
     <string name="default_launcher_help">مساعدة: الواجهة الافتراضية</string>
-    <string name="default_launcher_steps">1) أندرويد TV الكلاسيكي: اضغط زر الرئيسية واختر ZenTV «دائماً».\n2) Google TV / Chromecast: النظام يمنع الاختيار. فعّل «استبدال زر الرئيسية» (إمكانية الوصول) – نفس طريقة Projectivy.\n3) خيار متقدم (قابل للتراجع) من حاسوب:\n%1$s</string>
+    <string name="default_launcher_steps">1) أندرويد TV الكلاسيكي: اضغط زر الرئيسية واختر Larine TV «دائماً».\n2) Google TV / Chromecast: النظام يمنع الاختيار. فعّل «استبدال زر الرئيسية» (إمكانية الوصول) – نفس طريقة Projectivy.\n3) خيار متقدم (قابل للتراجع) من حاسوب:\n%1$s</string>
     <string name="open_accessibility">فتح إمكانية الوصول</string>
     <string name="language">اللغة</string>
     <string name="lang_system">لغة النظام</string>

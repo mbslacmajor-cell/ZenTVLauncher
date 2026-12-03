@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_service_label">ZenTV – Bouton Accueil</string>
-    <string name="accessibility_service_description">Affiche ZenTV Launcher quand vous appuyez sur le bouton Accueil, à la place du launcher d\'origine (Google TV). Aucun contenu de l\'écran n\'est lu.</string>
+    <string name="accessibility_service_label">Larine TV – Bouton Accueil</string>
+    <string name="accessibility_service_description">Affiche Larine TV Launcher quand vous appuyez sur le bouton Accueil, à la place du launcher d\'origine (Google TV). Aucun contenu de l\'écran n\'est lu.</string>
     <string name="favorites">Favoris</string>
     <string name="add_favorites_hint">＋ Ajouter des applications aux favoris</string>
     <string name="move_hint">◀ ▶ pour déplacer · OK pour valider</string>
@@ -93,9 +93,9 @@
     <string name="is_default">Par défaut</string>
     <string name="not_default">Non défini</string>
     <string name="home_override">Remplacer le bouton Accueil (Google TV)</string>
-    <string name="home_override_desc">Activez « ZenTV – Bouton Accueil » dans Accessibilité</string>
+    <string name="home_override_desc">Activez « Larine TV – Bouton Accueil » dans Accessibilité</string>
     <string name="default_launcher_help">Aide : launcher par défaut</string>
-    <string name="default_launcher_steps">1) Android TV classique : appuyez sur Accueil et choisissez ZenTV « Toujours ».\n2) Google TV / Chromecast : le choix est bloqué par le système. Activez « Remplacer le bouton Accueil » (Accessibilité) – même méthode que Projectivy.\n3) Option avancée (réversible) depuis un PC :\n%1$s</string>
+    <string name="default_launcher_steps">1) Android TV classique : appuyez sur Accueil et choisissez Larine TV « Toujours ».\n2) Google TV / Chromecast : le choix est bloqué par le système. Activez « Remplacer le bouton Accueil » (Accessibilité) – même méthode que Projectivy.\n3) Option avancée (réversible) depuis un PC :\n%1$s</string>
     <string name="open_accessibility">Ouvrir Accessibilité</string>
     <string name="language">Langue</string>
     <string name="lang_system">Langue du système</string>

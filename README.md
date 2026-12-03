@@ -1,4 +1,4 @@
-# ZenTV Launcher — Android TV / Google TV
+# Larine TV Launcher — Android TV / Google TV
 
 Launcher léger, rapide et **sans publicité ni traqueur**, inspiré d'Apple TV (épuré) et de Projectivy (personnalisation).
 Kotlin · Jetpack Compose for TV (`androidx.tv:tv-material`) · minSdk 29 (Android 10+) · targetSdk 35.
@@ -53,10 +53,10 @@ adb install -r app-release.apk
 Ou via clé USB / « Send Files to TV » / Downloader.
 
 ### Définir comme launcher par défaut
-- **Android TV classique / box Android** : bouton Accueil → choisir *ZenTV Launcher* → *Toujours*,
+- **Android TV classique / box Android** : bouton Accueil → choisir *Larine TV Launcher* → *Toujours*,
   ou *Paramètres du launcher ▸ Définir comme launcher par défaut*.
 - **Google TV / Chromecast / TV récentes** : le système bloque le changement. Activez
-  *Paramètres ▸ Accessibilité ▸ ZenTV – Bouton Accueil* (même méthode que Projectivy).
+  *Paramètres ▸ Accessibilité ▸ Larine TV – Bouton Accueil* (même méthode que Projectivy).
 - **Avancé (réversible)** : `adb shell pm disable-user --user 0 com.google.android.apps.tv.launcherx`
   (réactiver : `adb shell pm enable com.google.android.apps.tv.launcherx`).
 

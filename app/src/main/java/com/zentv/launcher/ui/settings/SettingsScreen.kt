@@ -174,7 +174,7 @@ fun SettingsScreen(vm: LauncherViewModel) {
             }
 
             item { SectionTitle(stringResource(R.string.section_about), Modifier.padding(top = 12.dp)) }
-            item { SettingRow("ZenTV Launcher", subtitle = stringResource(R.string.about_desc), value = "v" + BuildConfig.VERSION_NAME) { } }
+            item { SettingRow("Larine TV Launcher", subtitle = stringResource(R.string.about_desc), value = "v" + BuildConfig.VERSION_NAME) { } }
         }
     }
 

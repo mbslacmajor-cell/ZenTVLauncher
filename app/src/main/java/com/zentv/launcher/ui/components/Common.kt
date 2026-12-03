@@ -19,6 +19,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -102,11 +110,25 @@ fun ZenDialog(
     content: @Composable (firstFocus: FocusRequester) -> Unit,
 ) {
     val first = remember { FocusRequester() }
+    // Protection appui long : la touche OK encore enfoncée (répétitions + relâchement)
+    // ne doit pas déclencher le premier bouton. On attend un relâchement d'OK
+    // ou 500 ms sans touche OK maintenue avant d'accepter une validation.
+    var armed by remember { mutableStateOf(false) }
+    var okHeld by remember { mutableStateOf(false) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
             Modifier
                 .widthIn(min = 420.dp, max = 640.dp)
                 .background(Color(0xF21C1C1E), RoundedCornerShape(24.dp))
+                .onPreviewKeyEvent { ev ->
+                    val isOk = ev.key == Key.DirectionCenter || ev.key == Key.Enter || ev.key == Key.NumPadEnter
+                    if (!isOk || armed) return@onPreviewKeyEvent false
+                    when (ev.type) {
+                        KeyEventType.KeyDown -> okHeld = true
+                        KeyEventType.KeyUp -> { okHeld = false; armed = true }
+                    }
+                    true // OK ignoré tant que la protection est active
+                }
                 .padding(28.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -119,6 +141,11 @@ fun ZenDialog(
     LaunchedEffect(Unit) {
         delay(80)
         runCatching { first.requestFocus() }
+        delay(420)
+        // Ouvert sans appui long (touche Menu, clic simple) : on arme dès que OK n'est plus maintenu
+        while (!armed) {
+            if (!okHeld) armed = true else delay(100)
+        }
     }
 }
 
