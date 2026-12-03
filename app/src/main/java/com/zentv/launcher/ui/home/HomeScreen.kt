@@ -1,0 +1,263 @@
+package com.zentv.launcher.ui.home
+
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import com.zentv.launcher.R
+import com.zentv.launcher.data.apps.AppInfo
+import com.zentv.launcher.system.SystemActions
+import com.zentv.launcher.ui.LauncherViewModel
+import com.zentv.launcher.ui.Screen
+import com.zentv.launcher.ui.components.AppAction
+import com.zentv.launcher.ui.components.AppCard
+import com.zentv.launcher.ui.components.AppOptionsDialog
+import com.zentv.launcher.ui.components.GlassButton
+import com.zentv.launcher.ui.components.PrayerDialog
+import com.zentv.launcher.ui.components.SectionTitle
+import com.zentv.launcher.ui.components.TopBar
+import com.zentv.launcher.ui.components.WeatherDialog
+import com.zentv.launcher.ui.components.rememberNow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/** Actions du menu contextuel, partagées entre l'accueil et la grille d'applications. */
+fun handleAppAction(
+    context: Context,
+    vm: LauncherViewModel,
+    app: AppInfo,
+    action: AppAction,
+    onMove: () -> Unit = {},
+) {
+    when (action) {
+        AppAction.OPEN -> vm.launch(app)
+        AppAction.MOVE -> onMove()
+        AppAction.TOGGLE_FAVORITE -> vm.toggleFavorite(app.packageName)
+        AppAction.TOGGLE_IPTV -> vm.setIptv(app.packageName, !vm.isIptv(app))
+        AppAction.INFO -> SystemActions.openAppDetails(context, app.packageName)
+        AppAction.UNINSTALL -> SystemActions.uninstall(context, app.packageName)
+    }
+}
+
+@Composable
+fun HomeScreen(vm: LauncherViewModel, onNavigate: (Screen) -> Unit) {
+    val context = LocalContext.current
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val weather by vm.weather.collectAsStateWithLifecycle()
+    val prayers by vm.prayers.collectAsStateWithLifecycle()
+    val city by vm.city.collectAsStateWithLifecycle()
+    val now = rememberNow()
+
+    var movingPkg by remember { mutableStateOf<String?>(null) }
+    var menuApp by remember { mutableStateOf<AppInfo?>(null) }
+    var showWeather by remember { mutableStateOf(false) }
+    var showPrayers by remember { mutableStateOf(false) }
+
+    val firstFocus = remember { FocusRequester() }
+    var initialFocusDone by remember { mutableStateOf(false) }
+    LaunchedEffect(state.loaded) {
+        if (state.loaded && !initialFocusDone) {
+            delay(60)
+            runCatching { firstFocus.requestFocus() }
+            initialFocusDone = true
+        }
+    }
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(horizontal = 56.dp, vertical = 32.dp) // zone de sécurité overscan TV
+    ) {
+        TopBar(
+            now = now,
+            use24h = settings.use24h,
+            city = city,
+            weather = weather,
+            prayers = prayers,
+            onWeatherClick = { showWeather = true },
+            onPrayerClick = { showPrayers = true },
+            onSettingsClick = { onNavigate(Screen.SETTINGS) },
+        )
+
+        Spacer(Modifier.weight(1f))
+
+        // ---------------- Favoris (réorganisables) ----------------
+        SectionTitle(stringResource(R.string.favorites))
+        if (state.favorites.isEmpty()) {
+            GlassButton(
+                onClick = { onNavigate(Screen.ALL_APPS) },
+                modifier = Modifier.padding(vertical = 16.dp).focusRequester(firstFocus),
+            ) { Text(stringResource(R.string.add_favorites_hint), fontSize = 18.sp) }
+        } else {
+            FavoritesRow(
+                vm = vm,
+                favorites = state.favorites,
+                movingPkg = movingPkg,
+                firstFocus = firstFocus,
+                onStopMoving = { movingPkg = null },
+                onLongClick = { menuApp = it },
+            )
+        }
+
+        // ---------------- IPTV (détection automatique) ----------------
+        if (settings.showIptvRow && state.iptv.isNotEmpty()) {
+            SectionTitle(stringResource(R.string.iptv_section))
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+            ) {
+                items(state.iptv, key = { it.packageName }) { app ->
+                    AppCard(
+                        app = app, iconCache = vm.iconCache, width = 168.dp,
+                        onClick = { vm.launch(app) }, onLongClick = { menuApp = app },
+                    )
+                }
+            }
+        }
+
+        // ---------------- Raccourcis ----------------
+        QuickActions(onNavigate = onNavigate, context = context)
+    }
+
+    menuApp?.let { app ->
+        AppOptionsDialog(
+            app = app,
+            isFavorite = vm.isFavorite(app.packageName),
+            isIptv = vm.isIptv(app),
+            canMove = vm.isFavorite(app.packageName),
+            onAction = { action -> handleAppAction(context, vm, app, action) { movingPkg = app.packageName } },
+            onDismiss = { menuApp = null },
+        )
+    }
+    if (showWeather) WeatherDialog(weather, city, onChangeCity = { onNavigate(Screen.SETTINGS) }) { showWeather = false }
+    if (showPrayers) PrayerDialog(prayers, city, settings.use24h) { showPrayers = false }
+}
+
+@Composable
+private fun FavoritesRow(
+    vm: LauncherViewModel,
+    favorites: List<AppInfo>,
+    movingPkg: String?,
+    firstFocus: FocusRequester,
+    onStopMoving: () -> Unit,
+    onLongClick: (AppInfo) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    var exitOnKeyUp by remember { mutableStateOf(false) }
+
+    LazyRow(
+        state = listState,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+    ) {
+        itemsIndexed(favorites, key = { _, a -> a.packageName }) { index, app ->
+            val moving = movingPkg == app.packageName
+            AppCard(
+                app = app,
+                iconCache = vm.iconCache,
+                width = 232.dp,
+                moving = moving,
+                onClick = { if (!moving) vm.launch(app) },
+                onLongClick = { if (!moving) onLongClick(app) },
+                focusModifier = Modifier
+                    .then(if (index == 0) Modifier.focusRequester(firstFocus) else Modifier)
+                    .onPreviewKeyEvent { ev ->
+                        if (!moving) {
+                            // Touche Menu de la télécommande => menu contextuel
+                            if (ev.key == Key.Menu && ev.type == KeyEventType.KeyUp) { onLongClick(app); return@onPreviewKeyEvent true }
+                            return@onPreviewKeyEvent false
+                        }
+                        val down = ev.type == KeyEventType.KeyDown
+                        when (ev.key) {
+                            Key.DirectionLeft, Key.DirectionRight -> {
+                                if (down) {
+                                    var delta = if (ev.key == Key.DirectionRight) 1 else -1
+                                    if (rtl) delta = -delta
+                                    vm.moveFavorite(app.packageName, delta)
+                                    val target = (index + delta).coerceIn(0, favorites.lastIndex)
+                                    scope.launch { runCatching { listState.animateScrollToItem((target - 1).coerceAtLeast(0)) } }
+                                }
+                                true
+                            }
+                            // OK / Retour : valide la nouvelle position (au relâchement, pour ne pas déclencher de clic)
+                            Key.DirectionCenter, Key.Enter, Key.NumPadEnter, Key.Back, Key.Escape -> {
+                                if (down) exitOnKeyUp = true
+                                else if (exitOnKeyUp) { exitOnKeyUp = false; onStopMoving() }
+                                true
+                            }
+                            Key.DirectionUp, Key.DirectionDown -> true
+                            else -> false
+                        }
+                    },
+            )
+        }
+    }
+    if (movingPkg != null) {
+        Text(
+            stringResource(R.string.move_hint),
+            color = androidx.compose.ui.graphics.Color.White,
+            fontSize = 14.sp,
+            modifier = Modifier.padding(start = 12.dp, bottom = 4.dp),
+        )
+    } else {
+        Spacer(Modifier.height(4.dp))
+    }
+}
+
+@Composable
+private fun QuickActions(onNavigate: (Screen) -> Unit, context: Context) {
+    data class QA(val emoji: String, val label: Int, val action: () -> Unit)
+    val actions = listOf(
+        QA("▦", R.string.all_apps) { onNavigate(Screen.ALL_APPS) },
+        QA("📺", R.string.iptv_section) { onNavigate(Screen.IPTV) },
+        QA("🛰️", R.string.dns_tester) { onNavigate(Screen.DNS) },
+        QA("⚡", R.string.speed_test) { onNavigate(Screen.SPEED) },
+        QA("🖥️", R.string.tv_settings) { SystemActions.openTvSettings(context) },
+        QA("⚙️", R.string.launcher_settings) { onNavigate(Screen.SETTINGS) },
+    )
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
+    ) {
+        items(actions) { qa ->
+            GlassButton(onClick = qa.action) {
+                Text(qa.emoji, fontSize = 18.sp)
+                Text(stringResource(qa.label), fontSize = 16.sp)
+            }
+        }
+    }
+}
